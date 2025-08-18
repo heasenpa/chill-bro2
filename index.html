@@ -1,93 +1,113 @@
-<!DOCTYPE html>
+<!doctype html>
+
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Kho Tải Ứng Dụng</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #121212;
-            margin: 0;
-            padding: 0;
-            color: #f5f5f5;
-        }
-        header {
-            background: linear-gradient(135deg, #000000, #1c1c1c);
-            color: white;
-            text-align: center;
-            padding: 20px 15px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.6);
-        }
-        header h1 {
-            margin: 0;
-            font-size: 1.5em;
-        }
-        header p {
-            margin-top: 6px;
-            font-style: italic;
-            color: #cccccc;
-            font-size: 0.85em;
-        }
-        .container {
-            max-width: 900px;
-            margin: auto;
-            padding: 10px;
-        }
-        .download-list {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
-        .download-list li {
-            background: #1e1e1e;
-            margin-bottom: 10px;
-            padding: 12px;
-            border-radius: 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.4);
-        }
-        .download-list a {
-            background: linear-gradient(135deg, #28a745, #1f7a33);
-            color: white;
-            padding: 10px;
-            text-align: center;
-            text-decoration: none;
-            border-radius: 25px;
-            font-weight: bold;
-            font-size: 0.9em;
-        }
-        .download-list a:hover {
-            background: linear-gradient(135deg, #34c759, #248f3d);
-        }
-        @media (min-width: 600px) {
-            .download-list li {
-                flex-direction: row;
-                justify-content: space-between;
-                align-items: center;
-            }
-            .download-list a {
-                width: auto;
-            }
-        }
-    </style>
-    <script>
-        function downloadAndStay(url) {
-            let link = document.createElement('a');
-            link.href = url;
-            link.setAttribute('download', '');
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-        }
-    </script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Troll Click — 🖕</title>
+  <style>
+    :root{
+      --bg:#0f172a;         /* slate-900 */
+      --fg:#e2e8f0;         /* slate-200 */
+      --accent:#94a3b8;     /* slate-400 */
+    }
+    html,body{height:100%}
+    body{
+      margin:0;
+      display:grid;
+      place-items:center;
+      background:radial-gradient(1200px 800px at 50% 30%, #111827 0%, var(--bg) 60%);
+      color:var(--fg);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Noto Sans, Ubuntu, Cantarell, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      user-select:none;
+      cursor:pointer;
+      overflow:hidden;
+    }
+    .wrapper{
+      text-align:center;
+      position:relative;
+      width:100%;
+      height:100%;
+      display:grid;
+      place-items:center;
+    }
+    .finger{
+      font-size:min(45vw,45vh);
+      line-height:1;
+      filter: drop-shadow(0 24px 60px rgba(0,0,0,.4));
+      transform: scale(.2) rotate(-10deg);
+      opacity:0;
+      transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .35s linear;
+      will-change: transform, opacity;
+    }
+    .finger.show{
+      transform: scale(1) rotate(0deg);
+      opacity:1;
+    }
+    .title{
+      position:fixed; top:24px; left:50%; translate:-50% 0;
+      font-size:clamp(16px,2.2vw,22px);
+      opacity:.9;
+      letter-spacing:.5px;
+    }
+    .hint{
+      position:fixed; bottom:24px; left:50%; translate:-50% 0;
+      font-size:clamp(12px,1.8vw,14px);
+      color:var(--accent);
+      opacity:.85;
+    }
+    /* Fun ripple when you click */
+    .ripple{
+      position: fixed; width:12px; height:12px; border-radius:999px; border:2px solid rgba(226,232,240,.5);
+      transform: translate(-50%,-50%) scale(1);
+      animation: ripple .6s ease-out forwards;
+      pointer-events:none;
+    }
+    @keyframes ripple{
+      to{ transform: translate(-50%,-50%) scale(18); opacity:0; }
+    }
+  </style>
 </head>
-<body>
+<body aria-label="Trang web troll: bấm để hiện/ẩn biểu tượng">
+  <div class="wrapper" id="app" role="button" aria-pressed="false">
+    <div class="title">Troll Click</div>
+    <div class="finger" id="finger" aria-hidden="true" title="🖕">🖕</div>
+    <div class="hint" id="hint">Bấm hoặc chạm để hiện 👀</div>
+  </div>  <script>
+    const app = document.getElementById('app');
+    const finger = document.getElementById('finger');
+    const hint = document.getElementById('hint');
 
-<header>
-    <h1>Kho ứng dụng mmb</h1>
+    let shown = false;
+
+    // Toggle on any click/tap
+    document.addEventListener('click', (e) => {
+      // Ignore clicks on links (none here, but future‑proof)
+      if(e.target.closest('a')) return;
+      shown = !shown;
+      finger.classList.toggle('show', shown);
+      app.setAttribute('aria-pressed', shown);
+      finger.setAttribute('aria-hidden', !shown);
+      hint.textContent = shown ? 'Bấm nữa để ẩn 🙈' : 'Bấm hoặc chạm để hiện 👀';
+
+      // Click ripple for feedback
+      const r = document.createElement('span');
+      r.className = 'ripple';
+      r.style.left = e.clientX + 'px';
+      r.style.top = e.clientY + 'px';
+      document.body.appendChild(r);
+      setTimeout(() => r.remove(), 600);
+    }, false);
+
+    // Keyboard accessibility
+    document.addEventListener('keydown', (e) => {
+      if(['Enter',' '].includes(e.key)){
+        e.preventDefault();
+        document.dispatchEvent(new MouseEvent('click', {clientX: innerWidth/2, clientY: innerHeight/2}));
+      }
+    });
+  </script></body>
+</html>    <h1>Kho ứng dụng mmb</h1>
     <p>I love you</p>
 </header>
 
@@ -128,3 +148,4 @@
 
 </body>
 </html>
+
