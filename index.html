@@ -4,148 +4,81 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Troll Click — 🖕</title>
+  <title>Troll Click Pro — 🖕💥</title>
   <style>
-    :root{
-      --bg:#0f172a;         /* slate-900 */
-      --fg:#e2e8f0;         /* slate-200 */
-      --accent:#94a3b8;     /* slate-400 */
-    }
-    html,body{height:100%}
+    html,body{height:100%;margin:0;}
     body{
-      margin:0;
-      display:grid;
-      place-items:center;
-      background:radial-gradient(1200px 800px at 50% 30%, #111827 0%, var(--bg) 60%);
-      color:var(--fg);
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Noto Sans, Ubuntu, Cantarell, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      display:grid;place-items:center;
+      background:#000;
+      font-family:sans-serif;
+      overflow:hidden;
       user-select:none;
       cursor:pointer;
-      overflow:hidden;
-    }
-    .wrapper{
-      text-align:center;
-      position:relative;
-      width:100%;
-      height:100%;
-      display:grid;
-      place-items:center;
     }
     .finger{
       font-size:min(45vw,45vh);
-      line-height:1;
-      filter: drop-shadow(0 24px 60px rgba(0,0,0,.4));
-      transform: scale(.2) rotate(-10deg);
       opacity:0;
-      transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .35s linear;
-      will-change: transform, opacity;
+      transform:scale(0.2) rotate(-20deg);
+      transition:all .3s cubic-bezier(.19,1,.22,1);
+      filter:drop-shadow(0 0 40px #f0f);
+      position:relative;
+      z-index:10;
     }
     .finger.show{
-      transform: scale(1) rotate(0deg);
       opacity:1;
+      transform:scale(1) rotate(0deg);
+      filter:drop-shadow(0 0 80px #0ff) drop-shadow(0 0 120px #f0f);
+    }
+    .boom{
+      position:absolute;
+      border-radius:50%;
+      background:radial-gradient(circle,rgba(255,0,255,.8),transparent 70%);
+      pointer-events:none;
+      animation:boom .8s ease-out forwards;
+      mix-blend-mode:screen;
+    }
+    @keyframes boom{
+      from{width:0;height:0;opacity:1;}
+      to{width:800px;height:800px;margin:-400px;opacity:0;}
     }
     .title{
-      position:fixed; top:24px; left:50%; translate:-50% 0;
-      font-size:clamp(16px,2.2vw,22px);
-      opacity:.9;
-      letter-spacing:.5px;
+      position:fixed;top:20px;left:50%;translate:-50% 0;
+      font-size:20px;color:#fff;opacity:.8;
+      letter-spacing:1px;
     }
     .hint{
-      position:fixed; bottom:24px; left:50%; translate:-50% 0;
-      font-size:clamp(12px,1.8vw,14px);
-      color:var(--accent);
-      opacity:.85;
-    }
-    /* Fun ripple when you click */
-    .ripple{
-      position: fixed; width:12px; height:12px; border-radius:999px; border:2px solid rgba(226,232,240,.5);
-      transform: translate(-50%,-50%) scale(1);
-      animation: ripple .6s ease-out forwards;
-      pointer-events:none;
-    }
-    @keyframes ripple{
-      to{ transform: translate(-50%,-50%) scale(18); opacity:0; }
+      position:fixed;bottom:20px;left:50%;translate:-50% 0;
+      font-size:14px;color:#ccc;opacity:.8;
     }
   </style>
 </head>
-<body aria-label="Trang web troll: bấm để hiện/ẩn biểu tượng">
-  <div class="wrapper" id="app" role="button" aria-pressed="false">
-    <div class="title">Troll Click</div>
-    <div class="finger" id="finger" aria-hidden="true" title="🖕">🖕</div>
-    <div class="hint" id="hint">Bấm hoặc chạm để hiện 👀</div>
-  </div>  <script>
-    const app = document.getElementById('app');
-    const finger = document.getElementById('finger');
-    const hint = document.getElementById('hint');
+<body>
+  <div class="title">Troll Click PRO 💀</div>
+  <div class="finger" id="finger">🖕</div>
+  <div class="hint" id="hint">Bấm để nhận cú sốc 🤯</div>  <script>
+    const finger=document.getElementById('finger');
+    const hint=document.getElementById('hint');
+    let shown=false;
 
-    let shown = false;
+    document.addEventListener('click',e=>{
+      shown=!shown;
+      finger.classList.toggle('show',shown);
+      hint.textContent=shown?"Click tiếp đi… 😈":"Bấm để nhận cú sốc 🤯";
 
-    // Toggle on any click/tap
-    document.addEventListener('click', (e) => {
-      // Ignore clicks on links (none here, but future‑proof)
-      if(e.target.closest('a')) return;
-      shown = !shown;
-      finger.classList.toggle('show', shown);
-      app.setAttribute('aria-pressed', shown);
-      finger.setAttribute('aria-hidden', !shown);
-      hint.textContent = shown ? 'Bấm nữa để ẩn 🙈' : 'Bấm hoặc chạm để hiện 👀';
+      // Hiệu ứng nổ màu mè
+      const b=document.createElement('div');
+      b.className='boom';
+      b.style.left=e.clientX+'px';
+      b.style.top=e.clientY+'px';
+      document.body.appendChild(b);
+      setTimeout(()=>b.remove(),800);
+    });
 
-      // Click ripple for feedback
-      const r = document.createElement('span');
-      r.className = 'ripple';
-      r.style.left = e.clientX + 'px';
-      r.style.top = e.clientY + 'px';
-      document.body.appendChild(r);
-      setTimeout(() => r.remove(), 600);
-    }, false);
-
-    // Keyboard accessibility
-    document.addEventListener('keydown', (e) => {
+    document.addEventListener('keydown',e=>{
       if(['Enter',' '].includes(e.key)){
         e.preventDefault();
-        document.dispatchEvent(new MouseEvent('click', {clientX: innerWidth/2, clientY: innerHeight/2}));
+        document.dispatchEvent(new MouseEvent('click',{clientX:innerWidth/2,clientY:innerHeight/2}));
       }
     });
   </script></body>
-</html>    <h1>Kho ứng dụng mmb</h1>
-    <p>I love you</p>
-</header>
-
-<div class="container">
-    <ul class="download-list">
-        <li>Android ID 
-            <a href="#" onclick="downloadAndStay('https://github.com/heasenpa/hehehe/releases/download/V1.0.0/Android.ID.Changer.4.0.0.TechSmart.apk')">Tải ngay</a>
-        </li>
-        <li>ROBLOX 1 
-            <a href="#" onclick="downloadAndStay('https://github.com/heasenpa/hehehe/releases/download/V1.0.0/Roblox.1-2.684.688.apk')">Tải ngay</a>
-        </li>
-        <li>ROBLOX 2 
-            <a href="#" onclick="downloadAndStay('https://github.com/heasenpa/hehehe/releases/download/V1.0.0/Roblox.2-2.684.688.apk')">Tải ngay</a>
-        </li>
-        <li>ROBLOX 3 
-            <a href="#" onclick="downloadAndStay('https://github.com/heasenpa/hehehe/releases/download/V1.0.0/Roblox.3-2.684.688.apk')">Tải ngay</a>
-        </li>
-        <li>Ronix 
-            <a href="#" onclick="downloadAndStay('https://github.com/heasenpa/hehehe/releases/download/V1.0.0/RonixExploit.zip')">Tải ngay</a>
-        </li>
-        <li>Ứng dụng 6 
-            <a href="#" onclick="downloadAndStay('https://example.com/file6.apk')">Tải ngay</a>
-        </li>
-        <li>Ứng dụng 7 
-            <a href="#" onclick="downloadAndStay('https://example.com/file7.apk')">Tải ngay</a>
-        </li>
-        <li>Ứng dụng 8 
-            <a href="#" onclick="downloadAndStay('https://example.com/file8.apk')">Tải ngay</a>
-        </li>
-        <li>Ứng dụng 9 
-            <a href="#" onclick="downloadAndStay('https://example.com/file9.apk')">Tải ngay</a>
-        </li>
-        <li>Ứng dụng 10 
-            <a href="#" onclick="downloadAndStay('https://example.com/file10.apk')">Tải ngay</a>
-        </li>
-    </ul>
-</div>
-
-</body>
 </html>
-
